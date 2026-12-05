@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YpsiIon/genesis/schemas/handoff.schema.json",
+  "title": "GENESIS handoff",
+  "type": "object",
+  "required": ["id", "from", "to", "type", "phase", "goal", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^H-\\d{3}$" },
+    "from": { "$ref": "#/$defs/agent" },
+    "to": { "$ref": "#/$defs/agent" },
+    "cc": { "type": "array", "items": { "$ref": "#/$defs/agent" } },
+    "type": { "enum": ["request", "delivery", "question", "objection"] },
+    "phase": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "goal": { "type": "string" },
+    "context": { "type": "array", "items": { "type": "string" }, "description": "Links to files, not pasted content" },
+    "acceptance": { "type": "array", "items": { "type": "string" } },
+    "status": { "enum": ["open", "in_progress", "blocked", "delivered", "accepted", "rejected"] },
+    "response": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" },
+        "facts": { "type": "array", "items": { "type": "object", "required": ["claim"], "properties": { "claim": { "type": "string" }, "source": { "type": "string" } } } },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "recommendation": { "type": "string" },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "would_change_if": { "type": "string" }
+      }
+    },
+    "related": { "type": "array", "items": { "type": "string", "pattern": "^(H|D)-\\d{3}$" } }
+  },
+  "$defs": {
+    "agent": { "enum": ["founder", "director", "market", "brand", "product", "operations", "launch"] }
+  }
+}

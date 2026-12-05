@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+.env
+# Your own venture state (keep it private unless you want to share it)
+/genesis/
+.claude/settings.local.json

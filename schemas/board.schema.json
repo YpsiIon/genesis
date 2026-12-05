@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YpsiIon/genesis/schemas/board.schema.json",
+  "title": "GENESIS board",
+  "type": "object",
+  "required": ["venture", "phase", "phases", "agents", "decisions", "next_actions"],
+  "properties": {
+    "venture": { "type": "string" },
+    "tagline": { "type": "string" },
+    "updated": { "type": "string", "format": "date" },
+    "phase": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "phases": {
+      "type": "array",
+      "items": { "type": "object", "required": ["n", "name", "status"], "properties": {
+        "n": { "type": "integer" }, "name": { "type": "string" },
+        "status": { "enum": ["todo", "active", "go", "iterate", "pivot", "kill"] } } }
+    },
+    "agents": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "status"], "properties": {
+        "id": { "type": "string" }, "status": { "enum": ["idle", "working", "blocked", "done"] }, "task": { "type": "string" } } }
+    },
+    "decisions": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "title", "verdict"], "properties": {
+        "id": { "type": "string" }, "title": { "type": "string" }, "verdict": { "type": "string" },
+        "confidence": { "enum": ["high", "medium", "low"] } } }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": { "type": "object", "properties": {
+        "id": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" },
+        "type": { "type": "string" }, "status": { "type": "string" }, "goal": { "type": "string" } } }
+    },
+    "open_questions": { "type": "array", "items": { "type": "object", "properties": { "q": { "type": "string" }, "blocking": { "type": "boolean" }, "owner": { "type": "string" } } } },
+    "risks": { "type": "array", "items": { "type": "object", "properties": { "risk": { "type": "string" }, "likelihood": { "enum": ["low", "medium", "high"] }, "impact": { "enum": ["low", "medium", "high"] } } } },
+    "next_actions": { "type": "array", "items": { "type": "object", "properties": { "action": { "type": "string" }, "owner": { "type": "string" }, "due": { "type": "string" } } } }
+  }
+}

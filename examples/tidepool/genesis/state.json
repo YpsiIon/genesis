@@ -1,0 +1,13 @@
+{
+  "venture": "Tidepool",
+  "phase": 3,
+  "one_liner": "Refill pouches of concentrated home cleaners, letterbox-delivered by subscription, for people in small flats.",
+  "audience": "Urban renters 25-40, little storage, already reducing plastic",
+  "positioning": "For renters in small flats who want a clean home without clutter, Tidepool is the refill subscription that fits through the letterbox, because every product is a flat concentrate pouch.",
+  "identity": { "direction": "B · calm utility", "name": "Tidepool", "decision": "D-003" },
+  "pricing": { "pouch": 6.90, "subscription_test": 5.90, "currency": "EUR", "vat": "excluded", "decision": "D-004" },
+  "unit_economics": { "unit_cost": 2.35, "margin_at_list": 0.659, "margin_at_sub": 0.602, "source": "H-010" },
+  "gate_3_thresholds": { "waitlist_signups": 500, "max_cost_per_signup": 1.0, "min_subscription_intent": 0.08 },
+  "assumptions_open": ["A2", "A3"],
+  "_note": "Fictional data for demonstration."
+}

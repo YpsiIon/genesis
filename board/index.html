@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GENESIS · Board</title>
+<style>
+  :root{--bg:#0d0f14;--card:#151922;--line:#232836;--text:#e9ebf1;--muted:#8b93a7;
+    --accent:#5eead4;--go:#4ade80;--active:#facc15;--todo:#3a4152;--blocked:#f87171;--idle:#64748b;}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#15303a 0%,transparent 60%),var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+  .brand{font-weight:700;letter-spacing:.22em;color:var(--accent);font-size:13px}
+  h1{margin:4px 0 0;font-size:28px;font-weight:650}
+  .tag{color:var(--muted)}
+  .meta{color:var(--muted);font-size:12px;text-align:right}
+  .road{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:8px 0 22px;position:relative}
+  .step{text-align:center;position:relative}
+  .step:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--todo);z-index:0}
+  .step:first-child:before{display:none}
+  .step.go:before,.step.active:before{background:var(--go)}
+  .dot{width:32px;height:32px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;font-size:13px;position:relative;z-index:1;background:var(--todo);color:var(--muted)}
+  .go .dot{background:var(--go);color:#062b14}
+  .active .dot{background:var(--active);color:#2b2205;box-shadow:0 0 0 6px rgba(250,204,21,.15)}
+  .step .n{font-size:12px;color:var(--muted)} .active .n{color:var(--text);font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .pill{font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .s-working{background:rgba(250,204,21,.14);color:var(--active)}
+  .s-done{background:rgba(74,222,128,.14);color:var(--go)}
+  .s-blocked{background:rgba(248,113,113,.14);color:var(--blocked)}
+  .s-idle{background:rgba(100,116,139,.2);color:#a3adc2}
+  .agent{font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;width:92px;flex:none}
+  .sub{color:var(--muted);font-size:12.5px}
+  .id{font:600 11px ui-monospace,Menlo,monospace;color:var(--accent);width:44px;flex:none;padding-top:2px}
+  .grow{flex:1}
+  .conf{font-size:11px;color:var(--muted)}
+  .flow{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;margin-bottom:2px}
+  .flow b{font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+  .arrow{color:var(--muted)}
+  .t-objection{color:var(--blocked)} .t-question{color:#93c5fd} .t-request{color:var(--muted)}
+  .q{display:flex;gap:8px}
+  .flag{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+  .heat{display:flex;gap:4px;flex:none}
+  .heat i{width:10px;height:10px;border-radius:3px;background:var(--todo)}
+  .on-m{background:var(--active)!important}.on-h{background:var(--blocked)!important}.on-l{background:var(--go)!important}
+  .due{font:12px ui-monospace,Menlo,monospace;color:var(--muted);width:56px;flex:none}
+  footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">GENESIS · BOARD</div><h1 id="v"></h1><div class="tag" id="t"></div></div>
+    <div class="meta" id="m"></div>
+  </header>
+  <div class="road" id="road"></div>
+  <div class="grid">
+    <section class="card"><h2>Agents</h2><div id="agents"></div></section>
+    <section class="card"><h2>Decisions</h2><div id="decisions"></div></section>
+    <section class="card"><h2>Next actions</h2><div id="next"></div></section>
+    <section class="card"><h2>Handoff flow</h2><div id="handoffs"></div></section>
+    <section class="card"><h2>Open questions</h2><div id="questions"></div></section>
+    <section class="card"><h2>Risks · likelihood / impact</h2><div id="risks"></div></section>
+  </div>
+  <footer>Rendered from examples/tidepool/genesis/board.json · fictional venture</footer>
+</div>
+<script>
+const B = {"venture":"Tidepool","tagline":"Refillable home cleaning, delivered. Fictional demo venture.","updated":"2026-03-14","phase":3,
+"phases":[{"n":0,"name":"Discover","status":"go"},{"n":1,"name":"Define","status":"go"},{"n":2,"name":"Design","status":"go"},{"n":3,"name":"Validate","status":"active"},{"n":4,"name":"Build","status":"todo"},{"n":5,"name":"Launch","status":"todo"}],
+"agents":[{"id":"director","status":"working","task":"Reviewing waitlist experiment design"},{"id":"market","status":"done","task":"Competitor map v2 accepted"},{"id":"brand","status":"idle","task":"Direction B approved (D-003)"},{"id":"product","status":"working","task":"Landing page test: 2 price points"},{"id":"operations","status":"blocked","task":"Waiting on 2nd supplier quote"},{"id":"launch","status":"working","task":"Waitlist ads, 300 € budget"}],
+"decisions":[{"id":"D-001","title":"Gap: refills for small flats, not eco-premium","verdict":"go","confidence":"medium"},{"id":"D-002","title":"Audience: urban renters 25–40","verdict":"go","confidence":"medium"},{"id":"D-003","title":"Identity: Direction B 'calm utility', name Tidepool","verdict":"go","confidence":"high"},{"id":"D-004","title":"Pouch price 6,90 € (margin 66 %)","verdict":"go","confidence":"medium"}],
+"handoffs":[{"id":"H-009","from":"director","to":"product","type":"request","status":"in_progress","goal":"Design landing page price test"},{"id":"H-010","from":"product","to":"operations","type":"question","status":"blocked","goal":"Margin at 5,90 € variant?"},{"id":"H-011","from":"operations","to":"director","type":"objection","status":"open","goal":"Single supplier = launch risk"},{"id":"H-012","from":"director","to":"launch","type":"request","status":"in_progress","goal":"Run waitlist ads to 500 sign-ups"}],
+"open_questions":[{"q":"Does the 5,90 € variant still clear 60 % margin?","blocking":true,"owner":"operations"},{"q":"Subscription every 4 or 6 weeks by default?","blocking":false,"owner":"product"}],
+"risks":[{"risk":"Single concentrate supplier","likelihood":"medium","impact":"high"},{"risk":"Name conflict in another EU class","likelihood":"low","impact":"medium"},{"risk":"Ad cost per sign-up above 1 €","likelihood":"medium","impact":"medium"}],
+"next_actions":[{"action":"Get 2nd supplier quote","owner":"operations","due":"Mar 18"},{"action":"Launch landing page A/B","owner":"product","due":"Mar 20"},{"action":"Gate 3 review","owner":"director","due":"Apr 03"}]};
+const $=id=>document.getElementById(id);
+$("v").textContent=B.venture; $("t").textContent=B.tagline;
+$("m").innerHTML=`Phase ${B.phase} · ${B.phases[B.phase].name}<br>Updated ${B.updated}`;
+$("road").innerHTML=B.phases.map(p=>`<div class="step ${p.status}"><div class="dot">${p.status==="go"?"✓":p.n}</div><div class="n">${p.name}</div></div>`).join("");
+$("agents").innerHTML=B.agents.map(a=>`<div class="row"><div class="agent">${a.id}</div><div class="grow sub">${a.task}</div><span class="pill s-${a.status}">${a.status}</span></div>`).join("");
+$("decisions").innerHTML=B.decisions.slice().reverse().map(d=>`<div class="row"><div class="id">${d.id}</div><div class="grow">${d.title}<div class="conf">confidence ${d.confidence}</div></div><span class="pill s-done">${d.verdict}</span></div>`).join("");
+$("next").innerHTML=B.next_actions.map(n=>`<div class="row"><div class="due">${n.due}</div><div class="grow">${n.action}<div class="conf">${n.owner}</div></div></div>`).join("");
+$("handoffs").innerHTML=B.handoffs.map(h=>`<div class="row"><div class="id">${h.id}</div><div class="grow"><div class="flow"><b>${h.from}</b><span class="arrow">→</span><b>${h.to}</b><span class="t-${h.type}">· ${h.type}</span></div><div class="sub">${h.goal}</div></div></div>`).join("");
+$("questions").innerHTML=B.open_questions.map(q=>`<div class="row q"><span class="flag" style="background:${q.blocking?"var(--blocked)":"var(--idle)"}"></span><div class="grow">${q.q}<div class="conf">${q.blocking?"blocking · ":""}${q.owner}</div></div></div>`).join("");
+const lv={low:1,medium:2,high:3}, cl={low:"on-l",medium:"on-m",high:"on-h"};
+const heat=v=>`<span class="heat">${[1,2,3].map(i=>`<i class="${i<=lv[v]?cl[v]:""}"></i>`).join("")}</span>`;
+$("risks").innerHTML=B.risks.map(r=>`<div class="row"><div class="grow">${r.risk}</div>${heat(r.likelihood)}<span style="width:6px"></span>${heat(r.impact)}</div>`).join("");
+</script>
+</body>
+</html>
